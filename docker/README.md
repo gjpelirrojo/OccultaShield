@@ -47,14 +47,13 @@ docker compose logs -f
 ### Environment Variables (`.env`)
 
 ```env
-# Neo4j
-NEO4J_AUTH=neo4j/secret_password
+# Neo4j (required, no default: compose fails if NEO4J_PASSWORD is empty)
 NEO4J_USER=neo4j
-NEO4J_PASS=secret_password
+NEO4J_PASSWORD=change_me_neo4j
 
 # SurrealDB
 SURREALDB_USER=root
-SURREALDB_PASS=secret_password
+SURREALDB_PASS=change_me_surreal
 SURREALDB_NAMESPACE=test
 SURREALDB_DATABASE=Occultashield_database
 SURREALDB_PORT=8000
@@ -65,7 +64,9 @@ AUTH_SECRET=changeme_dev_secret
 VITE_API_URL=http://localhost:8900/api/v1
 ```
 
-> ⚠️ **Important**: These credentials must match in `backend/app/.env` and `frontend/.env`.
+> ⚠️ **Important**: These credentials must match in `backend/app/.env` and `frontend/.env`. `.env` files are git-ignored; only the `.env.example` placeholders are committed. `docker-compose.yml` and `final-docker-compose.yml` read `NEO4J_PASSWORD`, `SURREALDB_USER` and `SURREALDB_PASS` from `docker/.env`.
+
+> Ports: containers use backend **8900** / frontend **4000** (`final-docker-compose.yml`); the local dev setup (`uv run main.py`, `bun run dev`) uses backend **8980** / frontend **4200**.
 
 ---
 
@@ -80,7 +81,7 @@ VITE_API_URL=http://localhost:8900/api/v1
 
 **Access**:
 - Browser UI: http://localhost:7474
-- Default credentials: `neo4j` / `Occultashield_neo4j`
+- Default credentials: `neo4j` / the value of `NEO4J_PASSWORD` in `docker/.env` (required, no default)
 
 ### SurrealDB (Application Database)
 

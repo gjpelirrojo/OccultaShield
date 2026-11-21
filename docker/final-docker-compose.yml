@@ -12,7 +12,7 @@ services:
       - ./neo4j/data:/data
       - ./neo4j/plugins:/plugins
     environment: 
-      - NEO4J_AUTH=neo4j/Occultashield_neo4j
+      - NEO4J_AUTH=${NEO4J_USER:-neo4j}/${NEO4J_PASSWORD:?Set NEO4J_PASSWORD in docker/.env}
       - NEO4J_PLUGINS=["apoc"]
     networks:
       - backend_net
@@ -26,8 +26,9 @@ services:
     command: >
       start 
       --log info
-      --user root
-      --pass root
+      --user ${SURREALDB_USER:?Set SURREALDB_USER in docker/.env}
+      --pass ${SURREALDB_PASS:?Set SURREALDB_PASS in docker/.env}
+      --import-file /schema.surql
       file:/data/database.db
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
@@ -38,6 +39,7 @@ services:
       - backend_net
     volumes:
       - ./surrealdb-data:/data:rw
+      - ../db_files/schema.surql:/schema.surql:ro
     user: "0:0"
 
   backend:
@@ -51,14 +53,13 @@ services:
     environment:
       - SURREALDB_HOST=surrealdb
       - SURREALDB_PORT=8000
-      - SURREALDB_USER=root
-      - SURREALDB_PASS=root
+      - SURREALDB_USER=${SURREALDB_USER}
+      - SURREALDB_PASS=${SURREALDB_PASS}
       - SURREALDB_NAMESPACE=test
       - SURREALDB_DB=occultashield
       - NEO4J_URI=bolt://neo4j:7687
-      - NEO4J_USER=neo4j
-      - NEO4J_PASSWORD=Occultashield_neo4j
-      - YOLO_MODEL_PATH=app/yolov10m.pt
+      - NEO4J_USER=${NEO4J_USER:-neo4j}
+      - NEO4J_PASSWORD=${NEO4J_PASSWORD}
     deploy:
       resources:
         reservations:

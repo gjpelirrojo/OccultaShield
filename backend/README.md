@@ -66,7 +66,7 @@ cp .env.example .env
 nano .env
 ```
 **Key Variables:**
-*   `DETECTION_MODEL_PATH`: Path to YOLO model (e.g., `yolo11n-seg.pt`).
+*   YOLO weights (`yolo11n/s/m-seg.pt`) are auto-selected by available VRAM; no variable required.
 *   `NEO4J_URI` / `NEO4J_PASSWORD`: Legal Graph credentials.
 *   `SURREALDB_URL`: SurrealDB connection URL (usually `ws://localhost:8000/rpc`).
 

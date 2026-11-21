@@ -13,8 +13,7 @@ services:
       - ./neo4j/plugins:/plugins
     environment: 
       # Credentials
-      - NEO4J_AUTH=neo4j/Occultashield_neo4j
-      # - NEO4J_AUTH=${NEO4J_USER}/${NEO4J_PASS}
+      - NEO4J_AUTH=${NEO4J_USER:-neo4j}/${NEO4J_PASSWORD:?Set NEO4J_PASSWORD in docker/.env}
     networks:
       - backend
 

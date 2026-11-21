@@ -26,6 +26,12 @@ else
     exit 1
 fi
 
+# Neo4j password: reuse the one in .env, otherwise generate a random one (never hard-coded)
+GDPR_NEO4J_PASSWORD="$(grep -E '^NEO4J_PASSWORD=' "../../.env" 2>/dev/null | head -1 | cut -d= -f2-)"
+if [ -z "$GDPR_NEO4J_PASSWORD" ]; then
+    GDPR_NEO4J_PASSWORD="$(openssl rand -hex 16)"
+fi
+
 # Check Neo4j
 echo ""
 echo "🔍 Checking Neo4j..."
@@ -41,8 +47,8 @@ else
         docker run -d \
           --name neo4j-gdpr \
           -p 7474:7474 -p 7687:7687 \
-          -e NEO4J_AUTH=neo4j/Occultashield_neo4j \
-          neo4j:latest
+          -e NEO4J_AUTH="neo4j/${GDPR_NEO4J_PASSWORD}" \
+          neo4j:5.26
 
         echo "⏳ Waiting for Neo4j to start (30 seconds)..."
         sleep 30
@@ -115,7 +121,7 @@ if [ -f "$ENV_FILE" ]; then
     else
         echo -e "${YELLOW}⚠️  Missing Neo4j configuration in .env${NC}"
         echo "   Add: NEO4J_URI=bolt://localhost:7687"
-        echo "   Add: NEO4J_PASSWORD=Occultashield_neo4j"
+        echo "   Add: NEO4J_PASSWORD=<choose-a-strong-password>"
     fi
 else
     echo -e "${YELLOW}⚠️  .env file not found${NC}"
@@ -124,7 +130,7 @@ else
 # Neo4j Configuration
 NEO4J_URI=bolt://localhost:7687
 NEO4J_USER=neo4j
-NEO4J_PASSWORD=Occultashield_neo4j
+NEO4J_PASSWORD=${GDPR_NEO4J_PASSWORD}
 EOL
     echo -e "${GREEN}✅ Created .env file with defaults${NC}"
 fi
@@ -150,7 +156,7 @@ if [[ $REPLY =~ ^[Yy]$ ]]; then
     echo ""
     echo "Next steps:"
     echo "  1. Open Neo4j Browser: http://localhost:7474"
-    echo "     (user: neo4j, password: Occultashield_neo4j)"
+    echo "     (user: neo4j, password: NEO4J_PASSWORD from .env)"
     echo "  2. Verify data: MATCH (a:Article) RETURN count(a)"
     echo "  3. Start the backend server"
     echo "  4. Test video processing with GDPR verification"

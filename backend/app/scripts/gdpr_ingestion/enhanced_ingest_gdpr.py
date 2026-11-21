@@ -27,7 +27,7 @@ load_dotenv()
 # Constants
 NEO4J_URI = os.getenv("NEO4J_URI", "bolt://localhost:7687")
 NEO4J_USER = os.getenv("NEO4J_USER", "neo4j")
-NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD", "password")
+NEO4J_PASSWORD = os.environ["NEO4J_PASSWORD"]  # required: set it in .env
 DATA_DIR = Path(__file__).parent / "json_data"
 TEMP_DIR = Path(tempfile.gettempdir()) / "gdpr_ingestion"
 

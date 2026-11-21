@@ -26,7 +26,7 @@ npm install
 Create a `.env` file in the `frontend` root:
 ```env
 # Backend API
-API_URL=http://localhost:8900/api/v1
+API_URL=http://localhost:8980/api/v1
 
 # Better Auth Configuration
 BETTER_AUTH_SECRET=your-secret-key-min-32-chars
@@ -266,7 +266,7 @@ totalDetections = computed(() => this.detections().length);
 ### "Cannot connect to backend"
 ```bash
 # Check if backend is running
-curl http://localhost:8900/health
+curl http://localhost:8980/health
 
 # Verify proxy configuration in proxy.conf.js
 ```

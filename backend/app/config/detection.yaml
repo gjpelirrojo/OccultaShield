@@ -1,6 +1,7 @@
 # Sección: detector
 detector:
-  model_path: "${YOLO_MODEL_PATH:ml_models/yolo/yolov10s.pt}"
+  # NOTE: not read by the detector; weights are chosen by VRAM in gpu_manager.get_strategy()
+  model_path: "${YOLO_MODEL_PATH:yolo11n-seg.pt}"
   face_model_path: "${FACE_MODEL_PATH:}"
   confidence_threshold: 0.5
   iou_threshold: 0.45
@@ -50,7 +51,7 @@ edition:
 # Sección: verification
 verification:
   enabled: true
-  llm_model: "gemma-3-4b"
+  llm_model: "google/gemma-3-4b-it"  # HF model id used by GemmaClient
   timeout: 30
   max_retries: 2
   parallel_workers: 2

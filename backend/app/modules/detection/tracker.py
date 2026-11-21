@@ -42,7 +42,8 @@ class Track:
         self.kf.measurementNoiseCov = np.eye(4, dtype=np.float32) * 0.1
         
         # Initial state
-        self.kf.statePost = np.array([bbox.x1, bbox.y1, bbox.x2, bbox.y2, 0, 0, 0, 0], np.float32)
+        # Explicit column vector: OpenCV 5.x no longer treats 1-D arrays as columns
+        self.kf.statePost = np.array([bbox.x1, bbox.y1, bbox.x2, bbox.y2, 0, 0, 0, 0], np.float32).reshape(8, 1)
         
     def predict(self):
         """Predict next state (prior to measurement)"""
@@ -66,7 +67,7 @@ class Track:
         self.age = 0
         
         # Measurement update
-        measurement = np.array([bbox.x1, bbox.y1, bbox.x2, bbox.y2], np.float32)
+        measurement = np.array([bbox.x1, bbox.y1, bbox.x2, bbox.y2], np.float32).reshape(4, 1)
         self.kf.correct(measurement)
 
 class ObjectTracker:

@@ -35,12 +35,12 @@ You need two databases running locally:
     docker run -d \
       --name neo4j-gdpr \
       -p 7474:7474 -p 7687:7687 \
-      -e NEO4J_AUTH=neo4j/Occultashield_neo4j \
+      -e NEO4J_AUTH=neo4j/<your-neo4j-password> \
       neo4j:latest
     ```
     *   Default endpoint: `bolt://localhost:7687`
     *   Web UI: `http://localhost:7474`
-    *   Credentials: `neo4j / Occultashield_neo4j`
+    *   Credentials: `neo4j / <your-neo4j-password>`
 
 ---
 
@@ -66,7 +66,7 @@ Create or update the `backend/app/.env` file:
 # Neo4j Configuration
 NEO4J_URI=bolt://localhost:7687
 NEO4J_USER=neo4j
-NEO4J_PASSWORD=Occultashield_neo4j
+NEO4J_PASSWORD=<your-neo4j-password>
 
 # SurrealDB Configuration
 SURREAL_URL=http://localhost:8000
@@ -76,7 +76,7 @@ SURREAL_NAMESPACE=occultashield
 SURREAL_DATABASE=main
 
 # Detection Configuration
-DETECTION_MODEL_PATH=yolo11n-seg.pt
+# YOLO weights are auto-selected by VRAM (yolo11n/s/m-seg.pt); no variable needed
 ```
 
 ---
@@ -86,7 +86,7 @@ DETECTION_MODEL_PATH=yolo11n-seg.pt
 Start the FastAPI server:
 ```bash
 cd backend/app
-uv run uvicorn main:app --host 0.0.0.0 --port 8900 --reload
+uv run uvicorn main:app --host 0.0.0.0 --port 8980 --reload
 ```
 
 ---
@@ -95,15 +95,15 @@ uv run uvicorn main:app --host 0.0.0.0 --port 8900 --reload
 
 ### PHASE 1: Upload and Detection (AI)
 
-1.  **Upload Video**: Use Swagger (`http://localhost:8900/docs`)
+1.  **Upload Video**: Use Swagger (`http://localhost:8980/docs`)
     *   `POST /api/v1/video/upload`
     *   Body: `file` (your video)
     *   Response: `video_id` (e.g., `vid_123`)
-    *   **Note**: Models auto-download on first run (`yolo11n-seg.pt`)
+    *   **Note**: Models auto-download on first run (`yolo11n/s/m-seg.pt`, chosen by VRAM)
 
 2.  **Monitor Progress (SSE)**:
     ```
-    http://localhost:8900/api/v1/process/vid_123/progress
+    http://localhost:8980/api/v1/process/vid_123/progress
     ```
     *   You'll see `phase_change` events: `detecting → verifying → ready_for_review`
 

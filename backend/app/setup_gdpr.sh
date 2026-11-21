@@ -37,6 +37,12 @@ else
     exit 1
 fi
 
+# Neo4j password: reuse the one in .env, otherwise generate a random one (never hard-coded)
+GDPR_NEO4J_PASSWORD="$(grep -E '^NEO4J_PASSWORD=' ".env" 2>/dev/null | head -1 | cut -d= -f2-)"
+if [ -z "$GDPR_NEO4J_PASSWORD" ]; then
+    GDPR_NEO4J_PASSWORD="$(openssl rand -hex 16)"
+fi
+
 # Check Neo4j
 echo ""
 echo "🔍 Checking Neo4j..."
@@ -49,7 +55,7 @@ else
     echo ""
     echo "1. Docker (recommended):"
     echo -e "${BLUE}   docker run -d --name neo4j-gdpr -p 7474:7474 -p 7687:7687 \\${NC}"
-    echo -e "${BLUE}     -e NEO4J_AUTH=neo4j/Occultashield_neo4j neo4j:latest${NC}"
+    echo -e "${BLUE}     -e NEO4J_AUTH=neo4j/<NEO4J_PASSWORD> neo4j:5.26${NC}"
     echo ""
     echo "2. Local installation:"
     echo -e "${BLUE}   neo4j start${NC}"
@@ -61,7 +67,7 @@ else
         docker run -d \
           --name neo4j-gdpr \
           -p 7474:7474 -p 7687:7687 \
-          -e NEO4J_AUTH=neo4j/Occultashield_neo4j \
+          -e NEO4J_AUTH="neo4j/${GDPR_NEO4J_PASSWORD}" \
           neo4j:latest
 
         echo "⏳ Waiting for Neo4j to start (30 seconds)..."
@@ -71,7 +77,7 @@ else
             echo -e "${GREEN}✅ Neo4j started successfully${NC}"
             echo "   📊 Web UI: http://localhost:7474"
             echo "   👤 User: neo4j"
-            echo "   🔑 Password: Occultashield_neo4j"
+            echo "   🔑 Password: (the value of NEO4J_PASSWORD in .env)"
         else
             echo -e "${RED}❌ Failed to start Neo4j${NC}"
             exit 1
@@ -106,18 +112,18 @@ if [ -f "$ENV_FILE" ]; then
 
         if [ -z "$NEO4J_PASSWORD" ]; then
             echo "NEO4J_USER=neo4j" >> "$ENV_FILE"
-            echo "NEO4J_PASSWORD=Occultashield_neo4j" >> "$ENV_FILE"
+            echo "NEO4J_PASSWORD=${GDPR_NEO4J_PASSWORD}" >> "$ENV_FILE"
         fi
 
         echo -e "${GREEN}✅ Updated .env file${NC}"
     fi
 else
     echo -e "${YELLOW}⚠️  .env file not found, creating...${NC}"
-    cat > "$ENV_FILE" << 'EOL'
+    cat > "$ENV_FILE" << EOL
 # Neo4j Configuration for GDPR Knowledge Graph
 NEO4J_URI=bolt://localhost:7687
 NEO4J_USER=neo4j
-NEO4J_PASSWORD=Occultashield_neo4j
+NEO4J_PASSWORD=${GDPR_NEO4J_PASSWORD}
 EOL
     echo -e "${GREEN}✅ Created .env file with Neo4j defaults${NC}"
 fi
@@ -216,7 +222,7 @@ if [ $? -eq 0 ]; then
     echo "1. Verify the data in Neo4j Browser:"
     echo -e "   ${BLUE}http://localhost:7474${NC}"
     echo "   User: neo4j"
-    echo "   Password: Occultashield_neo4j"
+    echo "   Password: (NEO4J_PASSWORD in .env)"
     echo ""
     echo "2. Test queries:"
     echo -e "   ${BLUE}MATCH (a:Article) RETURN count(a)${NC}  # Should return ~99"
