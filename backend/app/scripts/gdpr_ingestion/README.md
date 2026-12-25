@@ -36,7 +36,7 @@ Make sure Neo4j is running:
 docker run -d \
   --name neo4j \
   -p 7474:7474 -p 7687:7687 \
-  -e NEO4J_AUTH=neo4j/Occultashield_neo4j \
+  -e NEO4J_AUTH=neo4j/<your-neo4j-password> \
   neo4j:latest
 
 # Or start it locally
@@ -50,7 +50,7 @@ Create a `.env` file in the `backend/app` directory with:
 ```env
 NEO4J_URI=bolt://localhost:7687
 NEO4J_USER=neo4j
-NEO4J_PASSWORD=Occultashield_neo4j
+NEO4J_PASSWORD=<your-neo4j-password>
 ```
 
 ## Kaggle Configuration (Optional)

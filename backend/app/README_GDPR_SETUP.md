@@ -115,19 +115,19 @@ If Kaggle API is configured:
 docker run -d \
   --name neo4j-gdpr \
   -p 7474:7474 -p 7687:7687 \
-  -e NEO4J_AUTH=neo4j/Occultashield_neo4j \
+  -e NEO4J_AUTH=neo4j/<your-neo4j-password> \
   neo4j:latest
 ```
 
 ### Option 2: Neo4j Desktop
 1. Download from https://neo4j.com/download/
 2. Create new project
-3. Set password to `Occultashield_neo4j`
+3. Set the password to the value of `NEO4J_PASSWORD` in your `.env`
 
 **Access:**
 - Web UI: http://localhost:7474
 - Bolt: bolt://localhost:7687
-- Credentials: `neo4j / Occultashield_neo4j`
+- Credentials: `neo4j / <value of NEO4J_PASSWORD>`
 
 ---
 
@@ -300,7 +300,7 @@ RETURN a.title, a.content
 docker start neo4j-gdpr  # If exists
 # Or create new:
 docker run -d --name neo4j-gdpr -p 7474:7474 -p 7687:7687 \
-  -e NEO4J_AUTH=neo4j/Occultashield_neo4j neo4j:latest
+  -e NEO4J_AUTH=neo4j/<your-neo4j-password> neo4j:latest
 ```
 
 ### "Could not download GDPRtEXT"
@@ -320,10 +320,10 @@ cat .env | grep NEO4J
 
 # Should contain:
 # NEO4J_URI=bolt://localhost:7687
-# NEO4J_PASSWORD=Occultashield_neo4j
+# NEO4J_PASSWORD=<your-neo4j-password>
 
 # Restart backend
-uv run uvicorn main:app --host 0.0.0.0 --port 8900 --reload
+uv run uvicorn main:app --host 0.0.0.0 --port 8980 --reload
 ```
 
 ### "Embeddings not working"

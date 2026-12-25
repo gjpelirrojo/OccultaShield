@@ -402,7 +402,7 @@ async def _finalize_metadata(self, video_path: str, user_id: str, video_id: str)
         "-metadata", f"copyright=Property of {user_id} - Processed under GDPR",
         "-metadata", f"date={datetime.now().isoformat()}",
         "-metadata", f"description=Irreversible anonymization of faces and sensitive objects...",
-        "-metadata", f"encoder=OccultaShield Engine v1.0 (YOLOv11-seg+Gemma-3n enabled)",
+        "-metadata", f"encoder=OccultaShield Engine v1.0 (YOLOv11-seg+Gemma-3 enabled)",
         "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2",  # Ensure even dimensions
         "-movflags", "+faststart",               # Web-optimized
         "-c:v", "libx264",

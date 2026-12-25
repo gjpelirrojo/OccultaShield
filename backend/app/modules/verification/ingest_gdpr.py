@@ -41,7 +41,7 @@ def ingest_gdpr_pdf(pdf_path: str, clear_existing: bool = False):
     # Connection details
     url = os.getenv("NEO4J_URI", "bolt://localhost:7687")
     username = os.getenv("NEO4J_USER", "neo4j")
-    password = os.getenv("NEO4J_PASSWORD", "Occultashield_neo4j")
+    password = os.environ["NEO4J_PASSWORD"]
     
     # 1. Load PDF
     print("\n📄 Step 1: Loading PDF...")
@@ -228,7 +228,7 @@ def test_search(query: str = "biometric data processing"):
     
     url = os.getenv("NEO4J_URI", "bolt://localhost:7687")
     username = os.getenv("NEO4J_USER", "neo4j")
-    password = os.getenv("NEO4J_PASSWORD", "Occultashield_neo4j")
+    password = os.environ["NEO4J_PASSWORD"]
     
     embeddings = HuggingFaceEmbeddings(
         model_name="sentence-transformers/all-MiniLM-L6-v2",

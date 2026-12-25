@@ -850,7 +850,7 @@ async def verify_video_content(video_id: str, frame_data: List[Dict]) -> List[Di
 | `NEO4J_USER` | Neo4j username | Yes |
 | `NEO4J_PASSWORD` | Neo4j password | Yes |
 | `EMBEDDING_MODEL` | HuggingFace embedding model | Yes |
-| `MULTIMODAL_MODEL_ID` | LLM model ID | No (default: gemma-3n) |
+| `MULTIMODAL_MODEL_ID` | LLM model ID | No (default: google/gemma-3-4b-it) |
 
 ### Example `.env`
 
@@ -859,7 +859,7 @@ NEO4J_URI=bolt://localhost:7687
 NEO4J_USER=neo4j
 NEO4J_PASSWORD=your_password
 EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
-MULTIMODAL_MODEL_ID=google/gemma-3n-E4B-it
+MULTIMODAL_MODEL_ID=google/gemma-3-4b-it
 ```
 
 ---
@@ -933,7 +933,7 @@ results = await verify_video_content(
 docker run -d \
   --name neo4j \
   -p 7474:7474 -p 7687:7687 \
-  -e NEO4J_AUTH=neo4j/password \
+  -e NEO4J_AUTH=neo4j/<your-neo4j-password> \
   neo4j:5.x
 ```
 
@@ -1019,7 +1019,7 @@ docker-compose up -d neo4j
 docker run -d \
   --name neo4j \
   -p 7474:7474 -p 7687:7687 \
-  -e NEO4J_AUTH=neo4j/password \
+  -e NEO4J_AUTH=neo4j/<your-neo4j-password> \
   neo4j:5.x
 ```
 
@@ -1030,7 +1030,7 @@ docker run -d \
 | Model | Type | Requirements | Notes |
 |-------|------|--------------|-------|
 | `google/gemma-3-4b-it` | Multimodal | GPU recommended, HF login | Default model |
-| `google/gemma-3n-E4B-it` | Multimodal | GPU, HF login | Optimized variant |
+| `google/gemma-3n-E4B-it` | Multimodal | GPU, HF login | Alternative variant (not the default) |
 | `meta-llama/Llama-3.2-11B-Vision-Instruct` | Multimodal | GPU (24GB+), HF login | Higher accuracy |
 | `sentence-transformers/all-MiniLM-L6-v2` | Embeddings | CPU compatible | Default embeddings |
 | `sentence-transformers/all-mpnet-base-v2` | Embeddings | CPU compatible | Higher quality |

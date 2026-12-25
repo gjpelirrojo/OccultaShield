@@ -129,7 +129,7 @@ pip install huggingface_hub
 huggingface-cli login
 ```
 
-> Visit https://huggingface.co/google/gemma-3n-E4B-it to accept the license first.
+> Visit https://huggingface.co/google/gemma-3-4b-it to accept the license first.
 
 ### 6. Start Services
 
@@ -216,7 +216,7 @@ ADMIN_PASSWORD=your_password
 | `BETTERAUTH_SECRET` | Auth secret key | (generate) |
 | `SURREALDB_*` | Database connection | `localhost:8000` |
 | `NEO4J_*` | Neo4j connection | `localhost:7687` |
-| `DETECTION_MODEL_PATH` | YOLO model | `yolo11n-seg.pt` |
+| _(none)_ | YOLO weights are auto-selected by VRAM (`yolo11n/s/m-seg.pt`) | automatic |
 
 ### Frontend (`frontend/.env`)
 
@@ -232,7 +232,7 @@ ADMIN_PASSWORD=your_password
 ## 🔍 Troubleshooting
 
 ### First Run Takes Long
-YOLO models download automatically on first use (~50MB for yolo11n-seg.pt).
+YOLO models download automatically on first use (~6-50MB depending on the VRAM-selected size: yolo11n/s/m-seg.pt).
 
 ### "Model not loaded" Error
 ```bash
@@ -279,7 +279,7 @@ docker compose -f docker/docker-compose.yml ps
 | **Admin API** | Node.js Express (SSR server) |
 | **Backend** | FastAPI / Python |
 | **Detection** | YOLOv11-seg, Kornia YuNet |
-| **Verification** | Neo4j, LangGraph, Gemma 3n LLM |
+| **Verification** | Neo4j, LangGraph, Gemma 3 4B-it LLM |
 | **Edition** | Kornia (GPU), OpenCV (CPU fallback) |
 | **Auth** | Better-Auth |
 | **Databases** | SurrealDB, Neo4j |

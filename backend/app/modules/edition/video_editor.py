@@ -45,6 +45,10 @@ from services.progress_manager import progress_manager, ProcessingPhase
 
 logger = logging.getLogger(__name__)
 
+# Gradual alpha fade for small detections (fraction of the frame area covered by the bbox).
+FADE_FULL_RATIO = 0.001    # >= 0.1 %: full effect (previous hard threshold)
+FADE_START_RATIO = 0.0003  # <= 0.03 %: no effect; linear ramp in between
+
 # =============================================================================
 # KORNIA EFFECTS - GPU-Accelerated Visual Effects
 # =============================================================================
@@ -309,7 +313,7 @@ class VideoAnonymizer:
         copyright_msg = f"Property of {user_id} - Processed under GDPR"
         description = "Irreversible anonymization of faces and sensitive objects via OccultaShield Engine."
         comment = f"Processing ID: {video_id}"
-        software = "OccultaShield Engine v1.0 (YOLOv11-seg+Gemma-3n enabled)"
+        software = "OccultaShield Engine v1.0 (YOLOv11-seg+Gemma-3 enabled)"
         curr_date = datetime.now().isoformat()
         
         cmd = [
@@ -501,42 +505,53 @@ class VideoAnonymizer:
         perm = rng.permutation(len(flat))
         scrambled = flat[perm]
         frame[y1:y2, x1:x2] = scrambled.reshape(shape)
+    @staticmethod
+    def _fade_alpha(ratio: float) -> float:
+        """Effect strength (0..1) for a box covering `ratio` of the frame area.
+
+        Boxes at or above FADE_FULL_RATIO get the full effect. Between
+        FADE_START_RATIO and FADE_FULL_RATIO the strength ramps linearly, and
+        below FADE_START_RATIO there is no effect (avoids giant smudges on
+        specks that are not discernible anyway).
+        """
+        if ratio >= FADE_FULL_RATIO:
+            return 1.0
+        if ratio <= FADE_START_RATIO:
+            return 0.0
+        return (ratio - FADE_START_RATIO) / (FADE_FULL_RATIO - FADE_START_RATIO)
+
     def _create_mask_tensor(self, action, frame_idx, tensor_shape):
-        """Creates a boolean mask tensor from polygon points or returns None if no mask."""
+        """Creates an alpha mask tensor (1, 1, H, W) for the effect, or None for a full-bbox effect.
+
+        The mask comes from the segmentation polygon when available. For boxes
+        smaller than FADE_FULL_RATIO of the frame the mask is scaled by a
+        gradual alpha (see `_fade_alpha`) instead of a hard on/off threshold.
+        """
         masks_map = action.get("masks", {})
         mask_poly = masks_map.get(frame_idx)
-        
-        # Dynamic Discernibility Threshold
-        # Calculate BBox area ratio
-        bboxes_map = action.get("bboxes", {})
-        box = bboxes_map.get(frame_idx)
-        if box:
-             x1, y1, x2, y2 = box
-             area = (x2 - x1) * (y2 - y1)
-             # tensor_shape is (B, C, H, W) -> H, W = shape[2], shape[3]
-             H, W = tensor_shape[2], tensor_shape[3]
-             total_area = H * W
-             ratio = area / total_area
-             
-             # If extremely small, we can skip or fade.
-             # Threshold: 0.1% (0.001)
-             if ratio < 0.001:
-                 return torch.zeros((1, 1, H, W)).to(self.kornia.device) # Empty mask = no effect
-                 
-             # TODO: Implement gradual fading alpha based on ratio, but for now strict threshold is better than giant blob.
-
-        if not mask_poly:
-            return None
-            
-        # Create mask from poly
         H, W = tensor_shape[2], tensor_shape[3]
+        device = self.kornia.device if self.kornia else "cpu"
+
+        alpha = 1.0
+        box = action.get("bboxes", {}).get(frame_idx)
+        if box:
+            x1, y1, x2, y2 = box
+            alpha = self._fade_alpha(((x2 - x1) * (y2 - y1)) / (H * W))
+            if alpha <= 0.0:
+                return torch.zeros((1, 1, H, W), device=device)  # Empty mask = no effect
+
+        if not mask_poly and alpha >= 1.0:
+            return None
+
         mask_img = np.zeros((H, W), dtype=np.uint8)
-        
-        # mask_poly is flattened list [x1, y1, x2, y2...]
-        pts = np.array(mask_poly).reshape((-1, 1, 2)).astype(np.int32)
-        cv2.fillPoly(mask_img, [pts], 255)
-        
-        # Convert to tensor
-        # shape (1, 1, H, W)
-        mask_tensor = torch.from_numpy(mask_img).float().div(255.0).unsqueeze(0).unsqueeze(0).to(self.kornia.device)
-        return mask_tensor
+        if mask_poly:
+            # mask_poly is a flattened list [x1, y1, x2, y2...]
+            pts = np.array(mask_poly).reshape((-1, 1, 2)).astype(np.int32)
+            cv2.fillPoly(mask_img, [pts], 255)
+        else:
+            # Faded box without polygon: use the (clipped) rectangle as the base mask
+            bx1, by1, bx2, by2 = (max(0, int(v)) for v in box)
+            mask_img[by1:min(H, by2), bx1:min(W, bx2)] = 255
+
+        mask_tensor = torch.from_numpy(mask_img).float().div(255.0).unsqueeze(0).unsqueeze(0).to(device)
+        return mask_tensor * alpha

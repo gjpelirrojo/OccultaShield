@@ -12,7 +12,7 @@ pip install jupyter matplotlib ipykernel nest_asyncio
 
 ## Prior Configuration
 
-1.  **YOLO Model**: Make sure you have `yolov10m.pt` (or whichever you use) in `backend/app/`.
+1.  **YOLO Model**: Ultralytics downloads `yolo11n/s/m-seg.pt` automatically (chosen by VRAM); no manual file needed.
 2.  **Test Video**: Place an mp4 video in `backend/storage/uploads/` (e.g., `car.mp4`) or update the `VIDEO_PATH` variable in the notebook.
 
 ## Notebooks

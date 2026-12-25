@@ -188,8 +188,8 @@ if [ "$skip_env_config" = false ]; then
             fi
             
             # Neo4j
-            read -sp "NEO4J_PASSWORD [password]: " NEO4J_PASSWORD
-            NEO4J_PASSWORD=${NEO4J_PASSWORD:-password}
+            read -sp "NEO4J_PASSWORD [leave empty to auto-generate]: " NEO4J_PASSWORD
+            NEO4J_PASSWORD=${NEO4J_PASSWORD:-$(openssl rand -hex 16)}
             echo ""
             
             echo ""
@@ -236,7 +236,7 @@ if [ "$skip_env_config" = false ]; then
             SURREALDB_DB=test
             SURREALDB_NAMESPACE=test
             BETTERAUTH_SECRET=$(openssl rand -base64 32 | tr -d '/+=' | head -c 32)
-            NEO4J_PASSWORD=password
+            NEO4J_PASSWORD=$(openssl rand -hex 16)
             SERVER_PORT=8980
             CLIENT_URL=http://localhost:4200
             ADMIN_EMAIL=admin@occultashield.local
@@ -293,7 +293,7 @@ NEO4J_USER=neo4j
 NEO4J_PASSWORD=$NEO4J_PASSWORD
 
 # AI Models
-DETECTION_MODEL_PATH=yolo11n-seg.pt
+# YOLO weights are auto-selected by VRAM (yolo11n/s/m-seg.pt)
 EMBEDDING_MODEL="sentence-transformers/all-MiniLM-L6-v2"
 EOF
         echo -e "${GREEN}✓ backend/app/.env created${NC}"
@@ -330,9 +330,8 @@ EOF
 
         # Docker .env
         cat > docker/.env << EOF
-NEO4J_AUTH=neo4j/$NEO4J_PASSWORD
 NEO4J_USER=neo4j
-NEO4J_PASS=$NEO4J_PASSWORD
+NEO4J_PASSWORD=$NEO4J_PASSWORD
 SURREALDB_USER=$SURREALDB_USER
 SURREALDB_PASS=$SURREALDB_PASS
 SURREALDB_NAMESPACE=$SURREALDB_NAMESPACE
@@ -401,7 +400,7 @@ read -p "Setup Hugging Face login? (needed for Gemma LLM) [y/N]: " setup_hf
 if [[ "$setup_hf" =~ ^[Yy]$ ]]; then
     echo ""
     echo "Steps to get access:"
-    echo "  1. Visit: https://huggingface.co/google/gemma-3n-E4B-it"
+    echo "  1. Visit: https://huggingface.co/google/gemma-3-4b-it"
     echo "  2. Accept the license agreement"
     echo "  3. Login with your Hugging Face account below"
     echo ""

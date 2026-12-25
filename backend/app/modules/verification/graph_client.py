@@ -49,7 +49,11 @@ class GraphClient:
     def _init_driver(self):
         uri = os.getenv("NEO4J_URI", "bolt://localhost:7687")
         user = os.getenv("NEO4J_USER", "neo4j")
-        password = os.getenv("NEO4J_PASSWORD", "password")
+        password = os.environ.get("NEO4J_PASSWORD")
+        if not password:
+            print("NEO4J_PASSWORD is not set; Neo4j driver not initialised")
+            self.driver = None
+            return
         try:
             self.driver = AsyncGraphDatabase.driver(uri, auth=(user, password))
         except Exception as e:

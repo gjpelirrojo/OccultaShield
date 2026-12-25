@@ -106,7 +106,7 @@ Start the required databases:
 surreal start --user root --pass root memory --bind 0.0.0.0:8000
 
 # Neo4j (port 7474/7687)
-docker run -p 7474:7474 -p 7687:7687 -e NEO4J_AUTH=neo4j/password -e NEO4J_PLUGINS='["apoc", "graph-data-science"]' neo4j:latest
+docker run -p 7474:7474 -p 7687:7687 -e NEO4J_AUTH=neo4j/<your-neo4j-password> -e NEO4J_PLUGINS='["apoc", "graph-data-science"]' neo4j:latest
 ```
 
 ### 2. Run OccultaShield
